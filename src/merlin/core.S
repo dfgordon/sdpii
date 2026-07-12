@@ -8,6 +8,8 @@
          PUT   equiv
          USE   macros
 
+mulbb    EXT
+
 * DHR Cursor
 * ----------
 * ROWPTR - address of screen row
@@ -898,43 +900,6 @@ finTile  LDA   RDROM
          STA   TXTMSK
          RTS
 
-* print str with length A and ptr INDEX at X,Y. zero-indexing.
-* font must be 14 pixels wide.  destroys stat and X00.
-* print    ENT
-*          STA   stat
-*          LDA   DRAWPTR+1
-*          BNE   :go
-*          LDA   #$08
-*          STA   DRAWPTR+1
-*          JSR   :go
-*          STZ   DRAWPTR+1
-*          RTS
-* :go      LDA   #$00
-*          STA   X00
-* :loop    PHY
-*          LDY   X00
-*          LDA   (INDEX),Y
-*          SEC
-*          SBC   #$20
-*          PLY
-*          PHY
-*          PHX
-*          JSR   tile
-*          PLX
-*          PLY
-*          INX
-*          CPX   #$28
-*          BCS   :wrap
-* :nxt     INC   X00
-*          DEC   stat
-*          BNE   :loop
-*          RTS
-* :wrap    LDX   #$00
-*          INY
-*          CPY   #$18
-*          BCC   :nxt
-*          RTS
-
 * clear a row of text-like cells
 * * inputs
 *   - A - columns to clear in units of 14 pixel cells
@@ -969,108 +934,44 @@ clear    ENT
 
          FIN
 
-* absolute value of accumulator
-* * inputs - A
-* * outputs - A
-* * dirties - none
-abs8     ENT
-         ASL
-         BCC   :pos
-         ROR
-         EOR   #$FF
-         INC
-         RTS
-:pos     ROR
-         RTS
-
-* Multiply two bytes to get a word
+* print to DHGR screen without changing output hooks
 * * inputs
-*   - fac1 - first factor
-*   - fac2 - second factor
-* * outputs
-*   - prod - 16 bit result
-* * dirties - A,X,fac1
-mulbb    ENT
-         STZ   prod
-         STZ   prod+1
-         LDX   #$08
-:loop    LSR   fac1
-         BCC   :clr1
-         CLC
-         LDA   prod+1
-         ADC   fac2
-         STA   prod+1
-:clr1    ROR   prod+1
-         ROR   prod
-         DEX
-         BNE   :loop
-         RTS
-
-* get remainder of prod/fac for u16
-* mod_u16  ENT
-*          LDA   #$00       ; lo-remainder
-*          LDY   #$00       ; hi-remainder
-*          LDX   #$10       ; bits
-* :loop    ASL   prod
-*          ROL   prod+1
-*          ROL
-*          PHA
-*          TYA
-*          ROL
-*          TAY
-*          PLA
-
-*          PHX
-*          TAX
-*          SEC
-*          SBC   fac1
-*          PHA
-*          TYA
-*          SBC   fac2
-*          PHA
-*          BCS   :reset
-*          PLA
-*          PLA
-*          TXA
-*          BRA   :cont
-* :reset   PLY
-*          PLA
-* :cont    PLX
-
-*          DEX
-*          BNE   :loop
-*          STA   prod
-*          STY   prod+1
+*   - A - length of string
+*   - X - horizontal cell, 0-indexed
+*   - Y - vertical cell, 0-indexed
+*   - INDEX - ptr to string
+* * dirties - X00,stat
+* print    ENT
+*          STA   stat
+*          LDA   DRAWPTR+1
+*          BNE   :go
+*          LDA   #$08
+*          STA   DRAWPTR+1
+*          JSR   :go
+*          STZ   DRAWPTR+1
 *          RTS
-         
-* Get remainder allowing for signed numerator by a simple method.
-* This is fast if quotient is small, slow if quotient is large.
-* * inputs
-*   - fac1 - denominator low
-*   - fac2 - denominator high
-*   - prod - numerator
-* * outputs
-*   - prod - remainder
-* * dirties - A
-mod      ENT
-         LDA   prod+1
-         BMI   :neg
-:loop    SEC
-         LDA   prod
-         SBC   fac1
-         STA   prod
-         LDA   prod+1
-         SBC   fac2
-         STA   prod+1
-         BCS   :loop
-:add     CLC
-         LDA   prod
-         ADC   fac1
-         STA   prod
-         LDA   prod+1
-         ADC   fac2
-         STA   prod+1
-         RTS
-:neg     JSR   :add
-         BMI   :neg
-         RTS
+* :go      LDA   #$00
+*          STA   X00
+* :loop    PHY
+*          LDY   X00
+*          LDA   (INDEX),Y
+*          SEC
+*          SBC   #$20
+*          PLY
+*          PHY
+*          PHX
+*          JSR   tile
+*          PLX
+*          PLY
+*          INX
+*          CPX   #$28
+*          BCS   :wrap
+* :nxt     INC   X00
+*          DEC   stat
+*          BNE   :loop
+*          RTS
+* :wrap    LDX   #$00
+*          INY
+*          CPY   #$18
+*          BCC   :nxt
+*          RTS

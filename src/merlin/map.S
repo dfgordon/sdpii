@@ -30,10 +30,11 @@ get_den  EXT
 
 * These are saved in the input buffer with the submap,
 * this way external code can more easily find them.
-endSub   EQU   $200       ; word
-begPtr   EQU   $202       ; word
-endMap   EQU   $204       ; word
-subDat   EQU   $206
+begSub   EQU   $200       ; upper left H,V
+endSub   EQU   $202       ; H-size,V-size of submap
+begPtr   EQU   $204       ; address of upper left cell of submap
+endMap   EQU   $206       ; H-size,V-size of whole map
+subDat   EQU   $208       ; start of submap data
 
          DO    _tile/2
 avCell   DFB   0,0        ; cell indices of the avatar
@@ -165,6 +166,7 @@ makemap  ENT
          STA   endMap+1
          inc16 stream
 * header for submap (hdim,vdim)
+         cp16  x1;begSub
          INC   x2
          INC   x2+1
          SEC
@@ -247,8 +249,7 @@ makemap  ENT
 drawmap  ENT
          cp16  begPtr;stream
          cp16  endSub;endCell
-         cp16  endSub;avCell
-         add16 X0;avCell  ; 2 8-bit adds
+         add16 X0;endSub;avCell ; 2 8-bit adds
          ASL   endCell
          ASL   endCell+1
          add16 X0;endCell ; 2 8-bit adds

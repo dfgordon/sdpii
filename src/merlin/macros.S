@@ -56,28 +56,79 @@ pl16     MAC
          STA   ]1
          <<<
 
-* `]2 = ]1 + ]2`, first argument is flex-mode
+* 16 bit addition with 2 or 3 args
+* * inputs
+*   - ]1 - term can be immediate or memory
+*   - ]2 - term must be memory
+* * outputs
+*   - ]2 - receives sum if 2 arguments
+*   - ]3 - receives sum if 3 arguments
 add16    MAC
          CLC
          LDA   ]1
          ADC   ]2
+         IF    2=]0
          STA   ]2
+         ELSE
+         STA   ]3
+         FIN
          IF    #=]1
          LDA   ]1/$100
          ELSE
          LDA   ]1+1
          FIN
          ADC   ]2+1
+         IF    2=]0
          STA   ]2+1
+         ELSE
+         STA   ]3+1
+         FIN
          <<<
 
+* 16 bit subtraction with 2 or 3 args
+* * inputs
+*   - ]1 - constant to subtract, can be immediate or memory
+*   - ]2 - term being reduced, must be memory
+* * outputs
+*   - ]2 - receives difference if 2 arguments
+*   - ]3 - receives difference if 3 arguments
+sub16    MAC
+         SEC
+         LDA   ]2
+         SBC   ]1
+         IF    2=]0
+         STA   ]2
+         ELSE
+         STA   ]3
+         FIN
+         LDA   ]2+1
+         IF    #=]1
+         SBC   ]1/$100
+         ELSE
+         SBC   ]1+1
+         FIN
+         IF    2=]0
+         STA   ]2+1
+         ELSE
+         STA   ]3+1
+         FIN
+         <<<
+
+* if 1 arg add A to 16-bit arg, if 2, use first arg in place of A
 addu8    MAC
          CLC
+         IF    2=]0
          LDA   ]1
          ADC   ]2
          STA   ]2
          BCC   fin
          INC   ]2+1
+         ELSE
+         ADC   ]1
+         STA   ]1
+         BCC   fin
+         INC   ]1+1
+         FIN
 fin      <<<
 
 addi8    MAC

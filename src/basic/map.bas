@@ -79,12 +79,12 @@
 140 return
 
 150 rem place or remove denizen
-151 i = l0 + 6 + x + y*lx: j = peek(i): &and(j,127): &clear 1,24: htab 1: vtab 24
+151 i = l0 + 6 + x + y*lx: &clear 1,24: htab 1: vtab 24
 152 if peek(49249)>=128 then 160
 153 if fndcount(0)>63 or d0 + 4*fndcount(0) + 4 > lom then print "no room": get a$: return
 155 a = 48: if peek(49250)>=128 then print "type digit for aux value": gosub 20
-159 poke i,j+128: &den(1,pd,a-48,i-a0+8*(a0=m0)): return
-160 poke i,j: &den(255,0,0,i-a0+8*(a0=m0)): return
+159 &den(1,pd,a-48,i): return
+160 &den(255,0,0,i): return
 
 200 rem set boundary tiles
 210 &clear 1,23: &clear 1,24: vtab 23: print "type N, S, E, or W": gosub 20

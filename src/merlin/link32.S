@@ -8,6 +8,8 @@
          SNA   parse
          ASM   core.S
          SNA   core
+         ASM   util.S
+         SNA   util
          ASM   draw.S
          SNA   draw
          ASM   map.S

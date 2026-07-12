@@ -17,8 +17,15 @@ get      MAC
          JMP   parseget
 done     <<<
 
+         DO    _game
 saveInt  EXT
+         FIN
+
+         DO    _tile
 tile     EXT
+         FIN
+
+         DO    _tile
 
 * Update 80 column cursor.  This is in firmware also, but is there a stable entry point?
 * This is a compact version that does not protect against CH>39.
@@ -98,6 +105,8 @@ gout     ENT
          PLY
          PLX
          RTS
+
+         FIN
 
          DO    _game
 

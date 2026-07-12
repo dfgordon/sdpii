@@ -74,7 +74,7 @@ drawmap  EXT
 avatar   EXT
 ins_den  EXT
 del_den  EXT
-search   EXT
+get_den  EXT
 denizens EXT
 xmap     EXT
          FIN
@@ -472,10 +472,8 @@ ampDraw  LDA   #at_t
 
 * &aux. copy 6 pages starting at (DRAWPTR),2 to aux/0x800.
 * copy 1 page starting at (DRAWPTR),$602 to main/2/0xD000.
-ampAux   cp16  DRAWPTR;MVSRC
-         add16 #2;MVSRC
-         cp16  MVSRC;MVEND
-         add16 #$05ff;MVEND ; persistent to MEMMOV,AUXMOV
+ampAux   add16 #2;DRAWPTR;MVSRC
+         add16 #$05ff;MVSRC;MVEND ; persistent to MEMMOV,AUXMOV
          STZ   MVDST
          LDA   #$08
          STA   MVDST+1
@@ -516,8 +514,7 @@ ampAvtr  JSR   chkPnd
 
 * &bank.
 * swap 12 pages starting at (DRAWPTR),2 with $D400-$E000, bank 2.
-ampBank  cp16  DRAWPTR;MVSRC
-         add16 #2;MVSRC
+ampBank  add16 #2;DRAWPTR;MVSRC
          mkptr $D400;MVDST
          LDA   RWBNK2
          LDA   RWBNK2     ; do it twice
@@ -583,9 +580,9 @@ ampMap   cp16  TXTPTR;zptr
          JMP   ampDone
 
 * &den (0,map_addr,*,den_addr) - init
-* &den (-1,*,*,offset) - delete
-* &den (1,tile,aux,offset) - insert or replace
-* &den (2,*,*,offset) - find
+* &den (-1,*,*,cell_addr) - delete
+* &den (1,tile,aux,cell_addr) - insert or replace
+* &den (2,*,*,cell_addr) - find
 ampDen   JSR   CHKOPN
          JSR   GETBYT
          STX   stat
@@ -600,6 +597,8 @@ ampDen   JSR   CHKOPN
          JSR   CHKCOM
          JSR   NUMEVL
          JSR   GETADR
+         STY   stream
+         STA   stream+1
          JSR   CHKCLS
 
          LDA   stat
@@ -608,9 +607,10 @@ ampDen   JSR   CHKOPN
          DEC
          BEQ   :insert
 * if none of the above find
-         JSR   search
+         JSR   get_den
+         BMI   :missing
          TYA
-         TAX
+:missing TAX
          JSR   psh
          JMP   ampDone
 :insert  JSR   ins_den
@@ -652,7 +652,8 @@ ampPrn   mkptr gout;VECTOUT
          JMP   ampDone
 
 
-* &print sexpr at X,Y (units of 14x8 tiles, one-indexing)
+* &print sexpr at X,Y (units of 14x8 tiles, one-indexing),
+* prints to DHGR without manipulating output hooks
 * ampPrint JSR   FRMEVL
 *          JSR   GETSTR
 *          ph16  INDEX
@@ -917,7 +918,7 @@ jmpPtr   HEX   00,00      ; variable ptr for indirect jump
 extTbl   HEX   00,00      ; pointer to extended ampersands
 currTbl  DFB   0          ; current ampersand table id
 
-version  DFB   0,10,2
+version  DFB   0,11,0
 
          DO    _bound
 noCMOS   ASC   "DHRLIB REQUIRES 65C02",00

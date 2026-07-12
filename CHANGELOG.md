@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.0] - 2026-07-12
+
+### New Features
+
+* DHRLIB entry points for denizen movement (game library only)
+* DHRLIB optimizations
+
+### Breaking Changes
+
+* denizen interface has changed
+* submap header has changed
+
 ## [0.10.2] - 2026-06-27
 
 ### Fixes

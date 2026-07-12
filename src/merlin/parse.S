@@ -8,10 +8,6 @@
          PUT   equiv
          USE   macros
 
-* auxiliary stack info.  The stack data is kept in auxiliary memory page 1.
-stkptr   HEX   00         ; pointer to current stack data
-stkmask  DFB   %11111111  ; control how much of page is used
-
          DO    _pics
 
 * parse (address,op-count) into (stream,X00)
@@ -219,41 +215,3 @@ bndBrsh  ENT
          RTS
 
          FIN
-
-* push X onto auxiliary stack.
-* * inputs
-*   - X - value to push
-*   - stkmask - mask the stack pointer (controls size of stack)
-* * outputs
-*   - Y - copy of new stack pointer
-* * dirties - A
-psh      ENT
-         LDA   stkptr
-         INC
-         AND   stkmask
-         TAY
-         TXA
-         STA   ALTZP
-         STA   $0100,Y
-         STA   MAINZP
-         STY   stkptr
-         RTS
-
-* pull from auxiliary stack into X.    
-* * inputs
-*   - stkmask - mask the stack pointer (controls size of stack)
-* * outputs
-*   - X - value that was pulled
-*   - A - copy of new stack pointer
-* * dirties - Y
-pul      ENT
-         LDY   stkptr
-         STA   ALTZP
-         LDA   $0100,Y
-         STA   MAINZP
-         TAX
-         DEY
-         TYA
-         AND   stkmask
-         STA   stkptr
-         RTS
