@@ -367,6 +367,7 @@ swap_den PHY
 * move denizen up in memory as needed as part of sorting
 * * inputs
 *   - zptr - pointer to denizen records
+*   - X - denizen count
 *   - Y - current offset into denizen buffer
 *   - x2 - map offset of denizen being moved
 * * outputs
@@ -376,6 +377,11 @@ try_up   INY
          INY
          INY
          INY
+         TYA
+         LSR
+         LSR
+         STX   x1
+         CMP   x1
          BEQ   :fin
          SEC
          LDA   (zptr),Y
@@ -445,6 +451,12 @@ try_dwn  DEY
 mov_den  ENT
          PHA
          PHX
+         PHY
+         cp16  xmap;zptr
+         LDY   #4
+         LDA   (zptr),Y
+         TAX              ; denizen count
+         PLY
          cp16  denizens;zptr
 * get the old offset
          LDA   (zptr),Y
