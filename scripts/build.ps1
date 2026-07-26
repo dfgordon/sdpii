@@ -1,5 +1,6 @@
-# PowerShell script to create floppy distro.
-# Also writes updated libraries to fimg.
+# PowerShell script to create distribution.
+# Floppy image and DHRLIB header file go to build.
+# library images go to fimg.
 # Run from root project directory.
 # (from VSCode just push button)
 

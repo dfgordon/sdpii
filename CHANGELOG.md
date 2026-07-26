@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.2] - 2026-07-26
+
+### Fixes
+
+* fix regression due to the last fix
+
 ## [0.11.1] - 2026-07-19
 
 ### Fixes

@@ -373,30 +373,27 @@ swap_den PHY
 * * outputs
 *   - Y - new offset into denizen buffer
 * dirties - A,X,x1
-try_up   INY
+try_up   STX   x1
+:rep     INY
          INY
          INY
          INY
          TYA
          LSR
          LSR
-         STX   x1
          CMP   x1
          BEQ   :fin
          SEC
          LDA   (zptr),Y
          SBC   x2
-         STA   x1
          INY
          LDA   (zptr),Y
          DEY
          SBC   x2+1
-         STA   x1+1
-         LDA   x1+1
-         BPL   :fin
+         BCS   :fin
          SEC
          JSR   swap_den
-         BRA   try_up
+         BRA   :rep
 :fin     DEY
          DEY
          DEY
@@ -410,7 +407,7 @@ try_up   INY
 *   - x2 - map offset of denizen being moved
 * * outputs
 *   - Y - new offset into denizen buffer
-* dirties - A,X,x1
+* dirties - A,X
 try_dwn  DEY
          DEY
          DEY
@@ -420,15 +417,11 @@ try_dwn  DEY
          SEC
          LDA   x2
          SBC   (zptr),Y
-         STA   x1
          LDA   x2+1
          INY
          SBC   (zptr),Y
          DEY
-         STA   x1+1
-         LDA   x1+1
-         BPL   :fin
-         CLC
+         BCS   :fin
          JSR   swap_den
          BRA   try_dwn
 :fin     INY
