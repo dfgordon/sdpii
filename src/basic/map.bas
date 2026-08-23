@@ -1,9 +1,9 @@
 1 gosub 895: lomem: 35584: lom=35584: if peek(-1088)=234 then text: home: print chr$(7);"65C02 PROCESSOR REQUIRED": end
 2  d$ = chr$(4): def fngt16(addr) =  peek (addr) + 256 *  peek (addr + 1): def fndcount(x) = peek(a0+4-8*(m0=a0))
 3  print d$;"bload maplib": poke 1013,76: poke 1014,0: poke 1015,64: gosub 890
-4  print d$;"bload font1": poke 232,0: poke 233,96: &aux: poke 233,0
+4  gosub 40: poke 232,0: poke 233,96: &aux: poke 233,0
 5 vwidth = 15: vheight = 11: xhalf = 7: yhalf = 5: x00 = 1: y00 = 1: gosub 800: gosub 1300
-6 &vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 40: gosub 8: goto 60
+6 &vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 8: goto 60
 
 8 text: home: print d$;"pr#3": print chr$(17): return: rem 40 column text home
 9 home: print chr$(18): &dhr: poke -16302,0: &pr#: return: rem DHR home
@@ -27,12 +27,15 @@
 35  if a =  10 or a =  21 then n = m: m = m + 1: if m > p then m = 0
 36  htab 4: vtab n + l: print pn$(n): inverse: htab 4: vtab m + l: print pn$(m): normal: goto 32
 
-40 rem read configuration
-41 print d$;"prefix": input wd$: print d$;"open sdpii.config": print d$;"read sdpii.config"
-42 input a: input a$: input map$: input tile$: if a > 0 then input avtar: input bound: input inner
+40 rem read configuration, stage font data
+41 fohnt = 2: print d$;"prefix": input wd$: print d$;"open sdpii.config": print d$;"read sdpii.config"
+42 input a$: gosub 46: input a$: input map$: input tile$: if a > 0 or b > 0 then input avtar: input bound: input inner: if a > 0 or b > 11 then input fohnt
 43 print d$;"close sdpii.config": if map$="" then map$=wd$
 44 if tile$="" then tile$=wd$
-45 & av #avtar: return
+45 & av #avtar: print d$;"bload font";fohnt: return
+46 rem get major,minor version into a,b
+47 i = (mid$(a$,1,1) = ".") + (mid$(a$,2,1) = ".")*2 + (mid$(a$,3,1) = ".")*3
+48 a = val(left$(a$,i)): b = val(mid$(a$,i+1)): return
 
 50 rem edit prompt
 51 &clear 1,23 to 40,24: vtab 23

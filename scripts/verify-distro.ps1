@@ -60,3 +60,5 @@ Test-Size "tile" 0x1800
 # Check load addresses
 
 Test-Load "font1" "0060"
+Test-Load "font2" "0060"
+Test-Load "font3" "0060"

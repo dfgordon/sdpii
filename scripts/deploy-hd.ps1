@@ -16,6 +16,7 @@ if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
 Set-Variable hd ($env:USERPROFILE + "\OneDrive\Documents\appleii\DISKS\microdrive.po")
 Set-Variable prodosPath "dev/sdpii/"
 Set-Variable basicFiles @("config","paint","tile","repaint","map")
+Set-Variable fontFiles (Get-ChildItem fimg/font*).BaseName
 
 # Get the version from the WOZ metadata
 $vers = (Get-Content ./scripts/meta.json | ConvertFrom-Json).woz2.meta.version
@@ -32,7 +33,7 @@ if ($vers -ne $dhrlib_vers) {
 }
 
 # precleaning
-foreach ($f in ($basicfiles + @("dhrlib","maplib") + @("font1"))) {
+foreach ($f in ($basicfiles + @("dhrlib","maplib") + $fontFiles)) {
     try { a2kit delete -d $hd -f ($prodosPath + $f) } catch { Write-Warning ("no pre-existing " + $f) }
 }
 
@@ -55,8 +56,10 @@ a2kit get -f ./src/merlin/dhrlib | a2kit put -d $hd -f ($prodosPath + "maplib") 
 Merlin32 ./src/merlin ./src/merlin/link32.S
 a2kit get -f ./src/merlin/dhrlib | a2kit put -d $hd -f ($prodosPath + "dhrlib") -t bin -a 16384
 
-# Update the font in case it changed
-a2kit get -f ./fimg/font1.json | a2kit put -d $hd -f ($prodosPath + "font1") -t any
+# Update the fonts
+foreach ($f in $fontFiles) {
+    a2kit get -f ("./fimg/" + $f + ".json") | a2kit put -d $hd -f ($prodosPath + $f) -t any
+}
 
 # Verify
 ./scripts/verify-distro -disk $hd -path $prodosPath

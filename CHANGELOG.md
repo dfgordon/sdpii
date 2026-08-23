@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.0] - 2026-08-23
+
+### New Features
+
+* Better `CONFIG` program
+* Editors support multiple fonts
+
+### Fixes
+
+* Fix a bug in the tile editor
+
 ## [0.11.2] - 2026-07-26
 
 ### Fixes

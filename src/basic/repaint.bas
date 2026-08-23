@@ -1,7 +1,7 @@
 1 gosub 892: lomem: 8*4096: if peek(-1088)=234 then text: home: print chr$(7);"65C02 REQUIRED": end
 2  d$ = chr$(4): print d$"bload dhrlib": poke 1013,76: poke 1014,0: poke 1015,64: gosub 890
-3  print d$"bload font1": poke 232,0: poke 233,96: &aux: poke 233,0
-4  gosub 800: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 50: gosub 8: goto 850
+3  gosub 40: poke 232,0: poke 233,96: &aux: poke 233,0
+4  gosub 800: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 8: goto 850
 
 5  ds = 1: if peek(49249)>127 then ds = 8: rem move cursor
 6  x = x - ds*(a=8) + ds*(a=21): y = y - ds*(a=11) + ds*(a=10): &mod(x,560): &mod(y,192)
@@ -30,14 +30,19 @@
 35  if a =  10 or a =  21 then n = m: m = m + 1: if m > p then m = 0
 36  htab 4: vtab n + l: print pn$(n): inverse: htab 4: vtab m + l: print pn$(m): normal: goto 32
 
-40  rem main menu
-41  gosub 8: ? "SDP II Repainter "vers(0)"."vers(1)"."vers(2): l = 3: p = 3: : vtab l+p+4
-42 &tellp(addr,bit,cnt): ? "length=";addr-a0;".";8-bit: w$ = "Select- ": b = 13: gosub 30
-43  on m + 1 goto 860,670,600,1200
+40 rem read configuration, stage font data, set prefix
+41 fohnt = 2: print d$;"prefix": input wd$: print d$;"open sdpii.config": print d$;"read sdpii.config"
+42 input a$: gosub 46: input art$: input a$: input a$: if a > 0 or b > 11 then input x: input x: input x: input fohnt
+43 print d$;"close sdpii.config": if art$="" then art$=wd$
+44 print d$;"bload font";fohnt: print d$;"prefix ";art$: return
+46 rem get major,minor version into a,b
+47 i = (mid$(a$,1,1) = ".") + (mid$(a$,2,1) = ".")*2 + (mid$(a$,3,1) = ".")*3
+48 a = val(left$(a$,i)): b = val(mid$(a$,i+1)): return
 
-50 rem path setup
-51 print d$"prefix": input wd$: print d$"open sdpii.config": print d$"read sdpii.config": input a$: input art$: print d$"close sdpii.config": if art$="" then art$=wd$
-53 print d$"prefix "art$: return
+50  rem main menu
+51  gosub 8: ? "SDP II Repainter "vers(0)"."vers(1)"."vers(2): l = 3: p = 3: : vtab l+p+4
+52 &tellp(addr,bit,cnt): ? "length=";addr-a0;".";8-bit: w$ = "Select- ": b = 13: gosub 30
+53  on m + 1 goto 860,670,600,1200
 
 60 rem edit loop
 61  gosub 20
@@ -45,7 +50,7 @@
 65  if a$ = "2" then gosub 300: goto 60
 67  if a$ = " " then gosub 1100: goto 60
 72  if a = 9 then pr = pr + 1: gosub 10: goto 60
-73  if a = 27 then 40
+73  if a = 27 then 50
 74  goto 60
 
 100 rem check selection (may pop stack)
@@ -98,13 +103,13 @@
 
 600 rem save
 610 home: input "save path: ";a$: &tellp(addr,bit,cnt): onerr goto 640
-630 print: print d$;"bsave ";a$;",A";a0;",L";addr-a0+2: goto 40
-640 print "disk error": call -3288: get a$: poke 216,0: goto 40
+630 print: print d$;"bsave ";a$;",A";a0;",L";addr-a0+2: goto 50
+640 print "disk error": call -3288: get a$: poke 216,0: goto 50
 
 650 rem append
 651 onerr goto 640
 660 &tellp(addr,bit,cnt): home: input "load path: ";a$: print d$;"bload ";a$;",A";addr+1
-661 &seekg(addr+1,0): &rec: &scan: &draw at 0,0: &end: &stop: goto 40
+661 &seekg(addr+1,0): &rec: &scan: &draw at 0,0: &end: &stop: goto 50
 
 670 rem load
 680 gosub 700: &seekp(a0,0): goto 650
@@ -112,7 +117,7 @@
 700 rem confirm
 701  if addr=a0 and bit=8 or a0=0 then return
 702  home: print "Erase? ": gosub 20: if a$="Y" then return
-703  pop: print: print "canceled. ";: gosub 20: goto 40
+703  pop: print: print "canceled. ";: gosub 20: goto 50
 
 800 rem array setup
 810 dim cl(4): dim pn$(9): dim cmd$(7): dim vers(2)
@@ -121,10 +126,10 @@
 840 return
 
 850 rem new pic
-851 gosub 700: x = 280: y = 80: m1 = 0: m2 = 0: pm = 0: br = 0: &seekg(a0,0): &seekp(a0,0): poke a0,0: addr = a0: bit = 8: cnt = 0: goto 40
+851 gosub 700: x = 280: y = 80: m1 = 0: m2 = 0: pm = 0: br = 0: &seekg(a0,0): &seekp(a0,0): poke a0,0: addr = a0: bit = 8: cnt = 0: goto 50
 
 860 rem edit
-861 if cnt = 0 then home: print "nothing to edit": get a$: goto 40
+861 if cnt = 0 then home: print "nothing to edit": get a$: goto 50
 862 gosub 9: &seekg(a0,0): &draw at 0,0: gosub 880: gosub 10: pr = 1: goto 60
 
 880 rem sync parameters
@@ -173,7 +178,7 @@
 
 1200 rem quit
 1210 home: vtab 21: print "confirm (Y/ESC) ": gosub 20: if a = asc("Y") then 1230
-1220 if a = 27 then 40
+1220 if a = 27 then 50
 1221 goto 1210
 1230 print: print "restoring prefix...": print d$;"prefix";wd$
 1260 end

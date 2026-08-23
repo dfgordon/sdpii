@@ -1,9 +1,9 @@
 1 gosub 892: lomem: 8*4096: lm = 8*4096: if peek(-1088)=234 then print chr$(7);"65C02 PROCESSOR REQUIRED": end
 2  d$ = chr$(4): DEF  FN GT16(ADDR) =  PEEK (ADDR) + 256 *  PEEK (ADDR + 1)
 3  print d$;"bload dhrlib": poke 1013,76: poke 1014,0: poke 1015,64: gosub 890
-4  print d$;"bload font1": poke 232,0: poke 233,96: &aux: poke 233,0
+4  gosub 40: poke 232,0: poke 233,96: &aux: poke 233,0
 6 lx = 1: ly = 1: dx = 8: dy = 6: yg = 2+16*ly: poke a0,lx: poke a0+1,ly: gosub 800: gosub 1300
-7 poke 232,a1lo: poke 233,a2hi: tilNum = 0: tSize = 16*lx*ly: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 50: gosub 8: goto 60
+7 poke 232,a1lo: poke 233,a2hi: tilNum = 0: tSize = 16*lx*ly: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 8: goto 60
 
 8 text: home: print d$;"pr#3": print chr$(17): return: rem 40 column text home
 9 home: print chr$(18): &dhr: poke -16302,0: &pr#: return: rem DHR home
@@ -28,16 +28,20 @@
 35  if a =  10 or a =  21 then n = m: m = m + 1: if m > p then m = 0
 36  htab 4: vtab n + l: print pn$(n): inverse: htab 4: vtab m + l: print pn$(m): normal: goto 32
 
-40 rem edit prompt
-41 if pr > 2 then pr = 1
-42 htab 1: vtab 24: poke 233,0: &clear 1,24: on pr goto 43,44
-43 print "TAB=prompt, ESC=exit, SPC=toggle": return
-44 print chr$(5)chr$(6)chr$(9)"=move,p=preview,d=dither": return
+40 rem read configuration, stage font data, set prefix
+41 fohnt = 2: print d$;"prefix": input wd$: print d$;"open sdpii.config": print d$;"read sdpii.config"
+42 input a$: gosub 46: input a$: input a$: input tile$: if a > 0 or b > 11 then input x: input x: input x: input fohnt
+43 print d$;"close sdpii.config": if tile$="" then tile$=wd$
+45 print d$;"bload font";fohnt: print d$;"prefix ";tile$: return
+46 rem get major,minor version into a,b
+47 i = (mid$(a$,1,1) = ".") + (mid$(a$,2,1) = ".")*2 + (mid$(a$,3,1) = ".")*3
+48 a = val(left$(a$,i)): b = val(mid$(a$,i+1)): return
 
-50 rem path setup
-51 print d$;"prefix": input wd$: print d$;"open sdpii.config": print d$;"read sdpii.config"
-52 input a$: input a$: input a$: input tile$: print d$;"close sdpii.config": if tile$="" then tile$=wd$
-53 print d$;"prefix ";tile$: return
+50 rem edit prompt
+51 if pr > 2 then pr = 1
+52 htab 1: vtab 24: poke 233,0: &clear 1,24: on pr goto 53,54
+53 print "TAB=prompt, ESC=exit, SPC=toggle": return
+54 print chr$(5)chr$(6)chr$(9)"=move,p=preview,d=dither": return
 
 60 rem main menu
 61  gosub 8: m = fre(0): ? "SDP II Tiler "vers(0)"."vers(1)"."vers(2): frspc = lm - a0 - 2 - tilNum*tSize: if buf%(1) then frspc = frspc - siz%(1)
@@ -51,7 +55,7 @@
 73  if a = asc("P") then gosub 200: goto 70
 74  if a = 27 then poke 233,0: gosub 430: goto 78
 75  if a = asc("D") then gosub 210: goto 70
-76  if a = 9 then pr = pr + 1: gosub 40
+76  if a = 9 then pr = pr + 1: gosub 50
 77  goto 70
 78  if a = asc("Y") then permanent = 1: gosub 130
 79  poke 233,a2hi: goto 60
@@ -115,15 +119,15 @@
 
 200 rem preview
 201 poke 233,0: &clear 1,24: vtab 24: print "scan cannot be undone, proceed (Y/ESC)": gosub 20: if a <> 27 and a <> asc("Y") then 201
-202 poke 233,a2hi: if a <> asc("Y") then gosub 40: return
+202 poke 233,a2hi: if a <> asc("Y") then gosub 50: return
 203 permanent = 1: gosub 130: &mode=0: for i = 0 to 1: for j = 0 to 1: &tile #id at 41+i*lx-2*lx,4+j*ly: next: next
-204 permanent = 0: gosub 130: gosub 40: return
+204 permanent = 0: gosub 130: gosub 50: return
 
 210 rem dither
 211 ci = 1: &mode=0: gosub 900: if a = 27 then 214
 212 &hcolor=cl(1),cl(2),cl(3),cl(4): &clear 1,1 to 40,24: &trap at 0,lx*14-1,0 to 0,lx*14-1,ly*8-1
 213 &hcolor=15: gosub 120: gosub 130
-214 gosub 40: return
+214 gosub 50: return
 
 430 rem confirm scan changes, result in a
 431 &clear 1,24: vtab 24: print "keep changes (Y/N)": gosub 20: if a <> asc("Y") and a <> asc("N") then 431
@@ -203,7 +207,7 @@
 1001 id = tilNum: gosub 9: tilNum = tilNum + 1: nwtile = 1: goto 1053
 1050  rem edit tile
 1052  gosub 9: &tile #id at 1,1: nwtile = 0
-1053  x = 0: y = 0: &mode=0: &hcolor=15: gosub 120: gosub 130: pr = 1: gosub 40: goto 70
+1053  x = 0: y = 0: &mode=0: &hcolor=15: gosub 120: gosub 130: pr = 1: gosub 50: goto 70
 
 1100  rem modify tile(s)
 1101  gosub 460: gosub 9: id = 0: x = 1: y = 1: for i = 1 to tilNum
@@ -211,7 +215,7 @@
 1103  if x + lx > 41 then x = 1: y = y + ly + 1
 1104  next
 1110  &mode=0: poke 233,0: &clear 1,24: vtab 24: print chr$(9)" ESC=exit RET=edit ^X=cut ^V=insert"
-1111  gosub 1130: htab i: vtab j: print "^": gosub 20: gosub 100: &clear i,j to i+1,j
+1111  gosub 1130: htab i: vtab j: print "^": gosub 20: gosub 100: &clear i,j to i,j
 1112  if a = 27 then poke 233,a2hi: goto 60
 1113  if a = 24 then gosub 150: goto 1100
 1114  if a = 22 then gosub 140: goto 1100
@@ -219,8 +223,8 @@
 1116  goto 1111
 
 1130 rem set i,j based on id
-1131 tmp = lx*int(40/lx)
-1132 i = 1 + id*lx: &mod(i,tmp): j = 1 + ly+(ly+1)*int(id*lx/tmp): return
+1131 tmp = lx*int(40/lx): rem this is cells per row actually used
+1132 i = id*lx: &mod(i,tmp): i = i + 1: j = 1 + ly+(ly+1)*int(id*lx/tmp): return
 
 1150 rem catalog
 1160 home: print d$;"cat"

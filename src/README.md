@@ -2,9 +2,9 @@
 
 ## Version
 
-The version number is controlled by `scripts/meta.json`.  This is the WOZ metadata for the floppy distribution.  The build scripts will read this file and verify that the version number embedded in DHRLIB is consistent.  The BASIC programs retrieve the version number using the `&vers` ampersand.
+The release version number is controlled by `scripts/meta.json`.  This is the WOZ metadata for the floppy distribution.  The build scripts will read this file and verify that the version number embedded in DHRLIB is consistent.  The BASIC programs retrieve the version number using the `&vers` ampersand.
 
-As a corollary, the entire package is always synchronized under the same version number.
+The configuration file `sdpii.config` contains a version number identifying its format. This is the release where that format was introduced. The configuration file is usually both forward and backward compatible.
 
 ## Bank Switching Background
 

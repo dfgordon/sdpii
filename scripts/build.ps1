@@ -17,6 +17,7 @@ if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
 Set-Variable prodosPath ""
 Set-Variable floppy "./build/sdpii.woz"
 Set-Variable basicFiles @("startup","config","paint","tile","repaint","map","hd.install")
+Set-Variable fontFiles (Get-ChildItem fimg/font*).BaseName
 
 if (!(Test-Path ./build)) {
     mkdir ./build
@@ -101,8 +102,10 @@ Move-Item ./src/merlin/dhrlib ./build/dhrlib
 
 # Copy over file images
 a2kit get -f ./fimg/disklib.json | a2kit put -d $floppy -f disklib -t any
-a2kit get -f ./fimg/font1.json | a2kit put -d $floppy -f font1 -t any
-a2kit get -f ./src/basic/config.txt | a2kit put -d $floppy -f sdpii.config -t txt
+foreach ($f in $fontFiles) {
+    a2kit get -f ("./fimg/" + $f + ".json") | a2kit put -d $floppy -f $f -t any
+}
+a2kit get -f ./src/basic/sdpii.config.txt | a2kit put -d $floppy -f sdpii.config -t txt
 
 # Verify
 ./scripts/verify-distro -disk $floppy -path "/SDPII/"
