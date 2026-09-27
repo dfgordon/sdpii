@@ -473,14 +473,14 @@ ampDraw  LDA   #at_t
 * &aux. copy 6 pages starting at (DRAWPTR),2 to aux/0x800.
 * copy 1 page starting at (DRAWPTR),$602 to main/2/0xD000.
 ampAux   add16 #2;DRAWPTR;MVSRC
-         add16 #$05ff;MVSRC;MVEND ; persistent to MEMMOV,AUXMOV
+         add16 #$05ff;MVSRC;MVEND
          STZ   MVDST
          LDA   #$08
          STA   MVDST+1
          SEC
          JSR   AUXMOVE
-         cp16  MVEND;MVSRC
-         inc16 MVSRC
+* AUXMOVE end state is as follows:
+* MVEND unchanged, MVDST+=MVEND+1-MVSRC, MVSRC=MVEND+1
          INC   MVEND+1
          STZ   MVDST
          LDA   #$D0
@@ -918,7 +918,7 @@ jmpPtr   HEX   00,00      ; variable ptr for indirect jump
 extTbl   HEX   00,00      ; pointer to extended ampersands
 currTbl  DFB   0          ; current ampersand table id
 
-version  DFB   0,12,0
+version  DFB   0,13,0
 
          DO    _bound
 noCMOS   ASC   "DHRLIB REQUIRES 65C02",00

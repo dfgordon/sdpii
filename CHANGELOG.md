@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.0] - 2026-09-27
+
+### New Features
+
+* DHRLIB entry points for stashing aux/C00..aux/E00 in HGR screen holes
+    - This has to do with allowing stashed fonts to coexist with the RAM disk
+    - game library only
+
 ## [0.12.0] - 2026-08-23
 
 ### New Features

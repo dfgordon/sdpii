@@ -178,4 +178,42 @@ cp_in_pl ENT
          BNE   cp_in_pl
          RTS
 
+* Save aux pages C and D to HGR1 screen holes.
+* inputs - none
+* outputs - none
+* dirties - A,X,MVSRC,MVEND,MVDST
+cd2hol   ENT
+         LDX   #64       ; count of holes
+         mkptr $C00;MVSRC
+         mkptr $C07;MVEND
+         mkptr $2078;MVDST
+:loop    CLC
+         JSR   AUXMOVE
+* AUXMOVE end state is as follows:
+* MVEND unchanged, MVDST+=MVEND+1-MVSRC, MVSRC=MVEND+1
+         addu8 #8;MVEND
+         addu8 #$78;MVDST
+         DEX
+         BNE   :loop
+         RTS
+
+* Restore aux pages C and D from HGR1 screen holes.
+* inputs - none
+* outputs - none
+* dirties - A,X,MVSRC,MVEND,MVDST
+hol2cd   ENT
+         LDX   #64       ; count of holes
+         mkptr $2078;MVSRC
+         mkptr $207F;MVEND
+         mkptr $C00;MVDST
+:loop    SEC
+         JSR   AUXMOVE
+* AUXMOVE end state is as follows:
+* MVEND unchanged, MVDST+=MVEND+1-MVSRC, MVSRC=MVEND+1
+         addu8 #$78;MVSRC
+         addu8 #$80;MVEND
+         DEX
+         BNE   :loop
+         RTS
+
          FIN
