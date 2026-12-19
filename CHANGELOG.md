@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.0] - 2026-12-19
+
+### New Features
+
+* `CLEAN` program to optimize pictures
+* Repainter can delete elements inside or outside a rectangle
+* Editors offer more choices upon exiting
+
+### Fixes
+
+* Paint editor color prompts work while in XOR mode
+
 ## [0.13.0] - 2026-09-27
 
 ### New Features

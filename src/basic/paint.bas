@@ -4,7 +4,7 @@
 4  gosub 800: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 8: goto 850
 
 5  ds = 1: if peek(49249)>127 then ds = 10: rem move cursor
-6  x = x - ds*(a=8) + ds*(a=21): y = y - ds*(a=11) + ds*(a=10): &mod(x,560): &mod(y,192): if pr=5 then gosub 18
+6  x = x - ds*(a=8) + ds*(a=21): y = y - ds*(a=11) + ds*(a=10): &mod(x,560): &mod(y,192): gosub 12
 7  return
 
 8 text: home: print d$;"pr#3": print chr$(17): return: rem 40 column text home
@@ -18,7 +18,7 @@
 15 print chr$(5)chr$(9)"=move,1=line,2=trap,3=tri,x=xor": normal: return
 16 print chr$(5)"b=brush,c=color,d=dither,^x=cut,^z=pop": normal: return
 17 print "brush="str$(br)",len="str$(addr-a0)"."str$(8-bit)",cmd="str$(cnt): normal: return
-18 &trap at 0,13,184 to 0,13,191: htab 3: print str$(x)","str$(y)"   ";: normal: return 
+18 &mode=0: &trap at 0,13,184 to 0,13,191: &mode=pm: htab 3: print str$(x)","str$(y)"   ";: normal: return 
 
 20 rem get upper
 21 a = peek(49152): if a < 128 then 21
@@ -28,7 +28,7 @@
 25 rem draw handle
 26 x = x(n) - 2: y = y(n) - 1: &mod(x,560): &mod(y,192): &stroke #1 at x,y: return
 
-30  rem menu subroutine
+30  rem menu subroutine, l=row of first item, p=index of last item, b=alt exit key, return item in m and exit key in a
 31 n = 0: m = 0: htab 1: vtab l: print "1) ";: inverse : print pn$(0): normal: if p > 0 then  for i = 1 to p: print i + 1;") ";pn$(i): next 
 32  htab 1: vtab l + p + 2: print w$;: gosub 20: if a =  13 or a = b then  return 
 33  if  a > 48 and  a <= 49 + p then m =  a - 49: return 
@@ -46,9 +46,9 @@
 48 a = val(left$(a$,i)): b = val(mid$(a$,i+1)): return
 
 50 rem main menu
-51  gosub 8: ? "SDP II Painter "vers(0)"."vers(1)"."vers(2): l = 3: p = 5: vtab l+p+4
-52  &tellp(addr,bit,cnt): ? "length=";addr-a0;".";8-bit: w$ = "Select- ": b = 13: gosub 30
-53  on m + 1 goto 860,670,600,650,850,1200
+51  gosub 8: ? "SDP II Painter "vers(0)"."vers(1)"."vers(2): l = 3: p = 4: vtab l+p+4
+52  &tellp(addr,bit,cnt): ? "length=";addr-a0;".";8-bit: w$ = "Select or ESC- ": b = 27: gosub 30: if a = 27 then 1200
+53  on m + 1 goto 860,670,600,650,850
 
 60 rem edit loop
 61  gosub 110: gosub 20: gosub 110: gosub 5
@@ -179,7 +179,7 @@
 
 800 rem array setup
 810 dim cl(4), x(3), y(3), pn$(9), cmd$(7), vers(2): restore: for i = 0 to 7: read cmd$(i): next: for i = 0 to 4: cl(i) = 15: next
-820 pn$(0) = "Edit": pn$(1) = "Load Pic": pn$(2) = "Save Pic": pn$(3) = "Append Pic": pn$(4) = "Clear": pn$(5) = "Exit": return
+820 pn$(0) = "Edit": pn$(1) = "Load Pic": pn$(2) = "Save Pic": pn$(3) = "Append Pic": pn$(4) = "Clear": return
 
 850 rem new pic
 851 gosub 700: x = 280: y = 80: ps = 0: pm = 0: br = 0: &seekg(a0,0): &seekp(a0,0): poke a0,0: addr = a0: bit = 8: cnt = 0: goto 50
@@ -199,13 +199,13 @@
 894 return
 
 900 rem color picker
-901 &clear 1,24: htab 3+2*(ci>0): vtab 24: print chr$(7)chr$(8)", SPC";: if ci > 0 then print ", TAB"
+901 &mode=0: &clear 1,24: htab 3+2*(ci>0): vtab 24: print chr$(7)chr$(8)", SPC";: if ci > 0 then print ", TAB"
 911 &mod(cl(0),16): if ci = 0 then 930
 912 if cl(0)<0 then cl(0) = 15
 913 if ci = 0 then 930
 914 if ci>4 then ci = 1
 920 cl(ci) = cl(0): &hcolor=cl(1),cl(2),cl(3),cl(4): &trap at 28,43,184 to 28,43,191
-930 &hcolor=cl(ci): &trap at 0,15,184 to 0,15,191: get a$: if a$ = " " then print: return
+930 &hcolor=cl(ci): &trap at 0,15,184 to 0,15,191: get a$: if a$ = " " then print: &mode=pm: return
 940 if a$ = chr$(8) then cl(0) = cl(0) - 1: goto 911
 950 if a$ = chr$(21) then cl(0) = cl(0) + 1: goto 911
 951 if ci>0 and a$ = chr$(9) then ci = ci + 1
@@ -231,11 +231,12 @@
 1180 gosub 9: &seekg(a0,0): &draw at 0,0: gosub 880: gosub 10: return: rem cleanup and return
 
 1200 rem quit
-1210 home: vtab 21: print "confirm (Y/ESC) ": gosub 20: if a = asc("Y") then 1230
+1210 home: vtab 21: print "1=bye, 2=sdpii, 3=art, ESC": gosub 20: print
+1211 if a = asc("1") then print d$;"bye"
+1212 if a = asc("2") then print "set ";wd$: print d$;"prefix";wd$: end
+1213 if a = asc("3") then print "set ";art$: print d$;"prefix";art$: end
 1220 if a = 27 then 50
 1221 goto 1210
-1230 print: print "restoring prefix...": print d$;"prefix";wd$
-1260 end
 
 9990 data end,clr,mod,mov,plt,lin,trp,str
 

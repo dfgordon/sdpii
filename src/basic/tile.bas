@@ -20,7 +20,7 @@
 21 a = peek(49152): if a < 128 then 21
 22 a = a - 128: a = a - 32 * (a > 96): poke 49168,0: return
 
-30  rem menu subroutine
+30  rem menu subroutine, l=row of first item, p=index of last item, b=alt exit key, return item in m and exit key in a
 31 n = 0: m = 0: htab 1: vtab l: print "1) ";: inverse : print pn$(0): normal: if p > 0 then  for i = 1 to p: print i + 1;") ";pn$(i): next 
 32  htab 1: vtab l + p + 2: print w$;: gosub 20: if a =  13 or a = b then  return 
 33  if  a > 48 and  a <= 49 + p then m =  a - 49: return 
@@ -45,9 +45,9 @@
 
 60 rem main menu
 61  gosub 8: m = fre(0): ? "SDP II Tiler "vers(0)"."vers(1)"."vers(2): frspc = lm - a0 - 2 - tilNum*tSize: if buf%(1) then frspc = frspc - siz%(1)
-62  l = 3: p = 7: vtab l+p+4: ? "tiles=";tilNum;" bytes=";2+tilNum*tSize;" free=";frspc
-63  w$ = "Select- ": b = 13: gosub 30
-64  on m + 1 goto 500,550,560,600,1000,1100,1150,1200
+62  l = 3: p = 6: vtab l+p+4: ? "tiles=";tilNum;" bytes=";2+tilNum*tSize;" free=";frspc
+63  w$ = "Select- ": b = 27: gosub 30: if a = 27 then 1200
+64  on m + 1 goto 500,550,560,600,1000,1100,1150
 
 70 rem edit loop
 71  gosub 110: gosub 20: if a = 32 then 70
@@ -180,11 +180,11 @@
 
 800 rem arrays
 810 dim pn$(9), cl(4), vers(2), buf%(2), siz%(2): for i = 0 to 4: cl(i) = 15: next
-815 pn$(0) = "New Set": pn$(1) = "Load Set": pn$(2) = "Append Set": pn$(3) = "Save Set": pn$(4) = "Add": pn$(5) = "Modify": pn$(6) = "Catalog": pn$(7) = "Exit"
+815 pn$(0) = "New Set": pn$(1) = "Load Set": pn$(2) = "Append Set": pn$(3) = "Save Set": pn$(4) = "Add": pn$(5) = "Modify": pn$(6) = "Catalog"
 820 for i = 0 to 2: buf%(i) = 0: next: return
 
 890 rem tile workspace
-891 a0 = fn gt16(48825) + fn gt16(48840): &psh16 < a0: &pul > a1lo: &pul > a2hi: return
+891 a0 = fn gt16(48825) + fn gt16(48840): a1lo = 0: a2hi = 0: &psh16 < a0: &pul > a1lo: &pul > a2hi: return
 
 892 rem check himem
 893 hm = peek (115) + 256 * peek (116): if hm < 9*4096 then print "HIMEM TOO LOW": end
@@ -227,6 +227,7 @@
 1132 i = id*lx: &mod(i,tmp): i = i + 1: j = 1 + ly+(ly+1)*int(id*lx/tmp): return
 
 1150 rem catalog
+1151 home: print d$;"prefix ";tile$
 1160 home: print d$;"cat"
 1170 input "enter prefix or bye: ";a$
 1180 if a$="bye" or a$="BYE" then 60
@@ -235,11 +236,12 @@
 1199 print "disk error try again": call -3288: goto 1170
 
 1200 rem quit
-1210 home: vtab 21: print "confirm (Y/ESC) ": gosub 20: if a = asc("Y") then 1230
+1210 home: vtab 21: print "1=bye, 2=sdpii, 3=tiles, ESC": gosub 20: print
+1211 if a = asc("1") then print d$;"bye"
+1212 if a = asc("2") then print "set ";wd$: print d$;"prefix";wd$: end
+1213 if a = asc("3") then print "set ";tile$: print d$;"prefix";tile$: end
 1220 if a = 27 then 60
 1221 goto 1210
-1230 print: print "restoring prefix...": print d$;"prefix";wd$
-1240 end
 
 1300 rem setup move memory call
 1310 poke 768,160: poke 769,0: poke 770,32: poke 771,44: poke 772,254: poke 773,96: return

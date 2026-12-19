@@ -19,7 +19,7 @@
 22 a = a - 128: if a > 96 then a = a - 32
 23 poke 49168,0: return
 
-30  rem menu subroutine
+30  rem menu subroutine, l=row of first item, p=index of last item, b=alt exit key, return item in m and exit key in a
 31 n = 0: m = 0: htab 1: vtab l: print "1) ";: inverse : print pn$(0): normal: if p > 0 then  for i = 1 to p: print i + 1;") ";pn$(i): next 
 32  htab 1: vtab l + p + 2: print w$;: gosub 20: if a =  13 or a = b then  return 
 33  if  a > 48 and  a <= 49 + p then m =  a - 49: return 
@@ -45,10 +45,10 @@
 55 w$ = str$(x) + "," + str$(y) + "," + str$(z): htab 41-len(w$): vtab 1: &tile #pd at 39,21: &clear 32,1: print w$: i = fre(0): return
 
 60 rem main menu
-61  gosub 8: m = fre(0): print "SDP II Mapper "vers(0)"."vers(1)"."vers(2): l = 3: p = 8: vtab l+p+4
+61  gosub 8: m = fre(0): print "SDP II Mapper "vers(0)"."vers(1)"."vers(2): l = 3: p = 7: vtab l+p+4
 62 print "size=";lx;",";ly: print "tiles=";tcount: print "levels=";lz: print "denizens=";fndcount(0)
-63 w$ = "Select- ": b = 13: gosub 30
-64  on m + 1 goto 450,400,500,1000,1050,1100,900,1150,1200
+63 w$ = "Select or ESC- ": b = 27: gosub 30: if a = 27 then 1200
+64  on m + 1 goto 450,400,500,1000,1050,1100,900,1150
 
 70 rem edit loop
 71  gosub 20: dx = (a = 21 or a = 51 or a = 54 or  a = 57) - (a = 8 or a = 49 or a = 52 or a = 55): dy = (a = 10 or a >= 49 and a <= 51) - (a = 11 or a >= 55 and a <= 57)
@@ -154,7 +154,7 @@
 
 800 rem arrays
 810  dim pn$(9), vers(2): pn$(0) = "Load Tiles": pn$(1) = "New Map": pn$(2) = "Load Map": pn$(3) = "Save Map"
-820  pn$(4) = "Edit": pn$(5) = "Auxiliary": pn$(6) = "Settings": pn$(7) = "Catalog": pn$(8) = "Exit": return
+820  pn$(4) = "Edit": pn$(5) = "Auxiliary": pn$(6) = "Settings": pn$(7) = "Catalog": return
 
 850 rem init extended header
 851 for i = 0 to 7: poke a0-8+i,0: next: poke a0-7,1: poke a0-6,lz: return
@@ -217,6 +217,10 @@
 1110 print: get a$: goto 60
 
 1150 rem catalog
+1151 home: print "start with (1) maps (2) tiles: ";: get a$
+1152 if a$ = "1" then print: print d$;"prefix ";map$: goto 1160
+1153 if a$ = "2" then print: print d$;"prefix ";tile$: goto 1160
+1154 goto 1150
 1160 home: print d$;"cat"
 1170 input "enter prefix or bye: ";a$
 1180 if a$="bye" or a$="BYE" then 60
@@ -225,14 +229,17 @@
 1199 print "disk error try again": call -3288: goto 1170
 
 1200 rem quit
-1210 home: vtab 21: print "confirm (Y/ESC) ": gosub 20: if a = asc("Y") then 1230
+1210 home: vtab 21: print "1=bye, 2=sdpii, 3=maps, ESC": gosub 20: print
+1211 if a = asc("1") then gosub 1230: print d$;"bye"
+1212 if a = asc("2") then gosub 1230: print "set ";wd$: print d$;"prefix";wd$: end
+1213 if a = asc("3") then gosub 1230: print "set ";map$: print d$;"prefix";map$: end
 1220 if a = 27 then 60
 1221 goto 1210
-1230 print: print "restoring prefix...": print d$;"prefix";wd$
+1230 print d$;"prefix";wd$
 1240 if tiles then print "restoring bank switched memory..."
 1250 if tiles then print d$;"bload d400.bank2.save": poke 232,0: poke 233,96: &bank
 1260 if tiles then print "re-enabling IRQ...": call 782
-1270 end
+1270 return
 
 1300 rem setup machine code
 1310 poke 768,160: poke 769,0: poke 770,32: poke 771,44: poke 772,254: poke 773,96: rem move memory

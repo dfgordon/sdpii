@@ -15,7 +15,7 @@ if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
 
 Set-Variable hd ($env:USERPROFILE + "\OneDrive\Documents\appleii\DISKS\microdrive.po")
 Set-Variable prodosPath "dev/sdpii/"
-Set-Variable basicFiles @("config","paint","tile","repaint","map")
+Set-Variable basicFiles @("config","paint","repaint","clean","tile","map")
 Set-Variable fontFiles (Get-ChildItem fimg/font*).BaseName
 
 # Get the version from the WOZ metadata

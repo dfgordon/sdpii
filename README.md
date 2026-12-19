@@ -9,6 +9,10 @@ Apple II double high resolution graphics:
     * Render map views
     * Output redirection to DHGR
 
+## AI Usage
+
+The editors and DHRLIB are entirely human-written. The build toolchain may involve AI-written code.
+
 ## Documentation
 
 See the [wiki](https://github.com/dfgordon/sdpii/wiki)

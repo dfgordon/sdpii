@@ -16,7 +16,7 @@ if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
 
 Set-Variable prodosPath ""
 Set-Variable floppy "./build/sdpii.woz"
-Set-Variable basicFiles @("startup","config","paint","tile","repaint","map","hd.install")
+Set-Variable basicFiles @("startup","config","paint","repaint","clean","tile","map","hd.install")
 Set-Variable fontFiles (Get-ChildItem fimg/font*).BaseName
 
 if (!(Test-Path ./build)) {
