@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.1] - 2027-01-01
+
+### Fixes
+
+* Fix regressions in visual state indicators in `PAINT`
+* Offer default save paths in `MAP` and `TILE`
+
 ## [0.14.0] - 2026-12-19
 
 ### New Features

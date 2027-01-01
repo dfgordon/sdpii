@@ -97,9 +97,9 @@
 223 if a = asc("W") then poke l0 + 5, pd
 230 gosub 50: goto 96
 
-300 a$ = tile$: goto 320: rem enter tile path
-310 a$ = map$: rem enter map path
-320 home: print d$;"prefix ";a$: print "prefix: ";a$: input "path: ";a$: return
+300 a$ = tile$: goto 320: rem enter tile path, offering the last used path as a default
+310 a$ = map$: rem enter map path, offering the last used path as a default
+320 home: print d$;"prefix ";a$: print "prefix: ";a$: htab 7: print wrkpth$;: htab 1: input "path: ";a$: wrkpth$ = a$: return
 
 400 rem init map
 410  gosub 600: home: input "map columns: ";lx: if lx<16 or lx>128 then 410
@@ -140,7 +140,7 @@
 508  &den(0,a0-8*(a0=m0),0,d0): map = 1: poke 216,0: gosub 860: goto 60
 
 510 rem extended map format
-511 if peek(a0+1)<>1 then print "map version is ";peek(a0+1);", expected 1": get a$: goto 60
+511 if peek(a0+1)<1 or peek(a0+1)>2 then print "map version is ";peek(a0+1);", expected 1-2": get a$: goto 60
 512 lz = peek(a0+2): aux = peek(a0+3)*4: m0 = a0 + 8: lx = peek(m0): ly = peek(m0+1)
 513 d0 = m0 + (6+lx*ly)*lz + aux: goto 508
 

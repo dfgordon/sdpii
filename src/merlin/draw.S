@@ -42,14 +42,14 @@ exeTbl   DA    exEnd,exEnd,exEnd
 encExe   ENT
          DO    _pics/3
          LDA   MODE
-         AND   #%01000000
+         AND   #%01000000 ; test recording bit
          BEQ   :exe
          PHX
          JSR   doEncode
          PLX
          FIN
 :exe     LDA   MODE
-         AND   #%00100000
+         AND   #%00100000 ; test scanning bit
          BNE   exEnd
          TXA
          ASL
@@ -75,7 +75,7 @@ exStroke LDX   y1
 
          DO    _pics/2
 
-* Render a binary coded drawing with offset DX,X00.
+* Render a binary coded drawing with screen offset DX,X00.
 * Execute a maximum of `countdwn` commands.
 draw     ENT
          LDA   countdwn

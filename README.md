@@ -3,7 +3,7 @@
 Apple II double high resolution graphics:
 
 * Programs to build pictures, tiles, and maps
-* Assembly language modules
+* Assembly language libraries
 * Applesoft bindings (ampersands)
     * Render pictures
     * Render map views

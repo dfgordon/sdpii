@@ -15,7 +15,7 @@ jobs:
     strategy:
       matrix:
         node-version: [24.x]
-        OS: [macos-latest]
+        OS: [ubuntu-latest]
 
     runs-on: ${{ matrix.OS }}
 
@@ -27,22 +27,23 @@ jobs:
       with:
         repository: 'dfgordon/a2kit'
         latest: true
-        fileName: 'a2kit-aarch64-*'
+        fileName: 'a2kit-x86_64-unknown-linux*'
         extract: true
     - name: syntax check BASIC
       run: |
-        cat ./src/basic/startup.bas | ./a2kit verify -t atxt
-        cat ./src/basic/map.bas | ./a2kit verify -t atxt
-        cat ./src/basic/paint.bas | ./a2kit verify -t atxt
-        cat ./src/basic/repaint.bas | ./a2kit verify -t atxt
-        cat ./src/basic/tile.bas | ./a2kit verify -t atxt
+        echo "startup.bas" && ./a2kit verify -t atxt < ./src/basic/startup.bas
+        echo "map.bas" && ./a2kit verify -t atxt < ./src/basic/map.bas
+        echo "paint.bas" && ./a2kit verify -t atxt < ./src/basic/paint.bas
+        echo "repaint.bas" && ./a2kit verify -t atxt < ./src/basic/repaint.bas
+        echo "clean.bas" && ./a2kit verify -t atxt < ./src/basic/clean.bas
+        echo "tile.bas" && ./a2kit verify -t atxt < ./src/basic/tile.bas
     - name: syntax check Merlin
       run: |
-        cat ./src/merlin/bitstream.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/core.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/decode.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/dhrlib.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/draw.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/encode.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/map.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
-        cat ./src/merlin/parse.S | ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}"
+        echo "bitstream.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/bitstream.S
+        echo "core.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/core.S
+        echo "decode.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/decode.S
+        echo "dhrlib.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/dhrlib.S
+        echo "draw.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/draw.S
+        echo "encode.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/encode.S
+        echo "map.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/map.S
+        echo "parse.S" && ./a2kit verify -t mtxt -w ~+/src/merlin --config "{\"version\":\"Merlin 32\"}" < ./src/merlin/parse.S

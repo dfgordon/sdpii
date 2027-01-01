@@ -3,8 +3,8 @@
 3  gosub 40: poke 232,0: poke 233,96: &aux: poke 233,0
 4  gosub 800: & vers: &pul > vers(0): &pul > vers(1): &pul > vers(2): gosub 8: goto 850
 
-5  ds = 1: if peek(49249)>127 then ds = 10: rem move cursor
-6  x = x - ds*(a=8) + ds*(a=21): y = y - ds*(a=11) + ds*(a=10): &mod(x,560): &mod(y,192): gosub 12
+5  ds = 1: if peek(49249)>127 then ds = 10: rem move cursor and maybe display coords
+6  x = x - ds*(a=8) + ds*(a=21): y = y - ds*(a=11) + ds*(a=10): &mod(x,560): &mod(y,192): if pr = 5 then gosub 12
 7  return
 
 8 text: home: print d$;"pr#3": print chr$(17): return: rem 40 column text home
@@ -66,9 +66,10 @@
 73  if a = 27 then &rec: &end: &stop: goto 50
 74  goto 60
  
-80 rem generalized move cursor
+80 rem move handle or handles
 81 if peek(49250)<128 then x = x(n): y = y(n): gosub 5: x(n) = x: y(n) = y: return
-85 for i=0 to 3: x = x(i): y = y(i): pr = 0: gosub 5: x(i) = x: y(i) = y: next: pr = 5: gosub 18: return
+85 pr = 0: for i = 0 to 3: x = x(i): y = y(i): gosub 5: x(i) = x: y(i) = y: next: pr = 5
+86 x = x(n): y = y(n): gosub 12: return: rem display coords of handle n
 
 110  rem stroke
 111  if ps = 0 then &mode=128: &stroke#br at x,y: &mode=pm: return
@@ -83,15 +84,16 @@
 
 130 rem xor
 131 gosub 540: if lastCmd = 2 then gosub 550
-132 pm = 128*(pm<128): &mode=pm+64: goto 114
+132 pm = 128*(pm<128): &mode=pm+64: &end: goto 114
+133 rem flushing in xor, color, dither, helps with accurate retrieval of color state
 
 200 rem color
 201 gosub 540: if lastCmd = 1 then gosub 550
-202 ci = 0: gosub 900: &rec: &hcolor=cl(0): goto 114
+202 ci = 0: gosub 900: &rec: &hcolor=cl(0): &end: goto 114
 
 210 rem dither
 211 gosub 540: if lastCmd = 1 then gosub 550
-212 ci = 1: gosub 900: &rec: &hcolor=cl(1),cl(2),cl(3),cl(4): goto 114
+212 ci = 1: gosub 900: &rec: &hcolor=cl(1),cl(2),cl(3),cl(4): &end: goto 114
 
 300 rem line mode
 301 &clear 1,24: pr=5: vtab 24: gosub 18: htab 13: print "Line: "chr$(5)chr$(9)", SPC"
@@ -109,7 +111,7 @@
 404 &mode=128: gosub 25: gosub 430: gosub 20: gosub 25: gosub 430: &mode=pm: gosub 80: gosub 420
 405 if a = 32 then gosub 410: goto 404
 406 if a = 27 then gosub 10: x = x(n): y = y(n): return
-407 if a = 9 then n = n + 1: &mod(n,4)
+407 if a = 9 then n = n + 1: &mod(n,4): gosub 86
 409 goto 404
 
 410 &rec: &trap at x(0),x(1),y(0) to x(2),x(3),y(3): &stop
@@ -130,7 +132,7 @@
 453 &mode=128: gosub 25: gosub 480: gosub 20: gosub 25: gosub 480: &mode=pm: gosub 80
 454 if a = 32 then gosub 460: a = 9
 455 if a = 27 then gosub 10: x = x(n): y = y(n): return
-456 if a = 9 then n = n + 1: &mod(n,3)
+456 if a = 9 then n = n + 1: &mod(n,3): gosub 86
 457 goto 453
 
 460 if y(0) > y(1) then i = 0: j = 1: gosub 490
@@ -182,10 +184,10 @@
 820 pn$(0) = "Edit": pn$(1) = "Load Pic": pn$(2) = "Save Pic": pn$(3) = "Append Pic": pn$(4) = "Clear": return
 
 850 rem new pic
-851 gosub 700: x = 280: y = 80: ps = 0: pm = 0: br = 0: &seekg(a0,0): &seekp(a0,0): poke a0,0: addr = a0: bit = 8: cnt = 0: goto 50
+851 gosub 700: x = 280: y = 80: pr = 1: ps = 0: pm = 0: br = 0: &seekg(a0,0): &seekp(a0,0): poke a0,0: addr = a0: bit = 8: cnt = 0: goto 50
 
 860 rem edit
-861 gosub 9: &seekg(a0,0): &draw at 0,0: gosub 880: gosub 10: pr = 1: goto 60
+861 gosub 9: &seekg(a0,0): &draw at 0,0: gosub 880: gosub 10: goto 60
 
 880 rem sync parameters
 881 pm = peek(249): &and(pm,128): cl(1) = peek(28): &and(cl(1),15): cl(2) = int(peek(28)/16): cl(3) = peek(228): &and(cl(3),15): cl(4) = int(peek(228)/16)

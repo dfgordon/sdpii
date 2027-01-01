@@ -129,6 +129,9 @@
 213 &hcolor=15: gosub 120: gosub 130
 214 gosub 50: return
 
+300 rem edit path, offering the last used path as a default
+310 home: print d$;"prefix ";tile$: print "prefix: ";tile$: htab 7: print wrkpth$;: htab 1: input "path: ";a$: wrkpth$ = a$: return
+
 430 rem confirm scan changes, result in a
 431 &clear 1,24: vtab 24: print "keep changes (Y/N)": gosub 20: if a <> asc("Y") and a <> asc("N") then 431
 432 if a = asc("N") and nwtile = 1 then tilNum = tilNum - 1 
@@ -150,10 +153,6 @@
 461 if tilNum > 0 then return
 462 home: print "no tiles ";: get a$: pop: goto 60
 
-470 rem edit path
-471 print: print d$;"prefix";tile$
-472 home: print "prefix: ";tile$: input "path: ";a$: return
-
 500  rem init tile set
 510  gosub 450
 511  home: input "tile columns (14 pix each): ";lx: if lx < 1 or lx > 4 then 511
@@ -161,19 +160,19 @@
 530  poke a0,lx: poke a0+1,ly: tilNum = 0: tSize = lx*ly*16: yg = 2+8*ly: goto 60
 
 550  rem load tile set
-551 gosub 450: gosub 470: onerr goto 640
+551 gosub 450: gosub 300: onerr goto 640
 553 print d$;"bload ";a$;",a";a0: poke 216,0: lx = peek(a0): ly = peek(a0+1): tSize = lx*ly*16: tilNum = (fn gt16(48840)-2)/tSize: yg = 2+8*ly: goto 60
 
 560  rem append tile set
 561 if tilNum = 0 then home: print "nothing to append to": get a$: goto 60
 562 addr = a0 + tilNum*tSize: b1 = peek(addr): b2 = peek(addr+1)
-563 gosub 470: onerr goto 640
+563 gosub 300: onerr goto 640
 564 print d$;"bload ";a$;",a";addr: poke 216,0: lx = peek(addr): ly = peek(addr+1): poke addr,b1: poke addr+1,b2
 565 if lx <> peek(a0) or ly <> peek(a0+1) then lx = peek(a0): ly = peek(a0+1): print "incompatible size": get a$: goto 60
 566 tilNum = tilNum + (fn gt16(48840)-2)/tSize: goto 60
 
 600 rem save tile set
-610 gosub 460: gosub 470
+610 gosub 460: gosub 300
 620 onerr goto 640
 630 print d$;"bsave ";a$;",a";a0;",l";2+tilNum*tSize: poke 216,0: goto 60
 640 print "disk error": call -3288: get a$: poke 216,0: goto 60
